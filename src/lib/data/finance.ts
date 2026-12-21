@@ -57,3 +57,44 @@ export async function loadFinance(client:SupabaseClient, owner:string, signal:Ab
   if(results.some(r=>r.error||!r.data)) throw new Error("Unable to read saved financial records");
   return {accounts:results[0].data as unknown as StoredRecord[],snapshots:results[1].data as unknown as StoredRecord[],transactions:results[2].data as unknown as StoredRecord[]};
 }
+
+export const ACCOUNT_GROUPS = [
+  { label: "Bank accounts", types: ["depository"], color: "#0ea5e9" },
+  { label: "Investments & retirement", types: ["investment"], color: "#6366f1" },
+  { label: "Credit cards", types: ["credit"], color: "#e879a0" },
+  { label: "Loans & mortgages", types: ["loan"], color: "#f59e0b" },
+  { label: "Other accounts", types: [], color: "#64748b" },
+] as const;
+
+/** Compare like-currency balances only; missing data is never plotted as zero. */
+export function groupedAccounts(accounts: StoredRecord[]) {
+  const known = ACCOUNT_GROUPS.flatMap(g => [...g.types]) as string[];
+  return ACCOUNT_GROUPS.map(group => {
+    const rows = accounts.filter(row => group.types.length
+      ? (group.types as readonly string[]).includes(str(row.account_type,""))
+      : !known.includes(str(row.account_type,"")));
+    const usd = rows.filter(row => row.currency === "USD" && numeric(meta(row).balance) !== null);
+    const max = Math.max(0, ...usd.map(row => Math.abs(numeric(meta(row).balance)!)));
+    const net = usd.length ? usd.reduce((sum, row) => sum + Math.round(numeric(meta(row).balance)! * 100), 0) / 100 : null;
+    return {...group, rows, max, net, comparable: usd.length === rows.length };
+  }).filter(group=>group.rows.length > 0);
+}
+export function balanceMagnitude(row: StoredRecord, max: number): number | null {
+  const balance = numeric(meta(row).balance);
+  return row.currency !== "USD" || balance === null ? null : max > 0 ? Math.min(100, Math.abs(balance) / max * 100) : 0;
+}
+export function accountSlices(rows: StoredRecord[], direction: "assets" | "liabilities") {
+  return rows.flatMap(row => {
+    const value = numeric(meta(row).balance);
+    if (row.currency !== "USD" || value === null || (direction === "assets" ? value <= 0 : value >= 0)) return [];
+    return [{row, value: Math.abs(value)}];
+  }).sort((a,b)=>b.value-a.value);
+}
+export function linkedBalanceHistory(rows: StoredRecord[]) {
+  const points = new Map<string, number>();
+  for(const row of rows) {
+    const m=meta(row), date=str(row.as_of_date,""), value=numeric(row.value);
+    if(m.kind==="linked_balance_summary" && m.role==="net" && row.currency==="USD" && /^\d{4}-\d{2}-\d{2}$/.test(date) && value!==null && !points.has(date)) points.set(date,value);
+  }
+  return [...points].sort(([a],[b])=>a.localeCompare(b)).slice(-12).map(([date,value])=>({date,value}));
+}
