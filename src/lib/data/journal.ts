@@ -81,5 +81,6 @@ export function entryPreview(entry: JournalEntry, max = 90): string {
       return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
     }
   }
+  if (entry.sourceText) { const flat = entry.sourceText.replace(/\s+/g, " "); return flat.length > max ? flat.slice(0, max - 1) + "…" : flat; }
   return "Empty entry";
 }

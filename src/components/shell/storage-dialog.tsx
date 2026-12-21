@@ -22,6 +22,7 @@ export function StorageDialog({ open, onOpenChange }: { open: boolean; onOpenCha
   const store = useLifeStore();
   const [confirming, setConfirming] = useState(false);
 
+  if (store.isCloud) return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent><DialogHeader><DialogTitle>Supabase storage</DialogTitle><DialogDescription>Tasks and journal entries are saved to your account in Supabase, not browser storage. To load updates from another device, refresh the page. Demo reset is unavailable.</DialogDescription></DialogHeader><Button variant="outline" onClick={() => { const json = store.exportJson(); if (json) downloadText(`life-dashboard-${new Date().toISOString().slice(0, 10)}.json`, json); }}><Download /> Download tasks and journal (JSON)</Button></DialogContent></Dialog>;
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>

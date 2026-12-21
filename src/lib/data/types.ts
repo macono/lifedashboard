@@ -38,6 +38,11 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;
+  sourceStatus?: string;
+  sourcePriority?: string;
+  projectName?: string;
+  dueText?: string;
+  recurrence?: string;
 }
 
 export const JOURNAL_SECTIONS = [
@@ -58,6 +63,7 @@ export interface JournalEntry {
   id: string;
   date: DateKey; // one entry per local calendar date
   sections: JournalSections;
+  sourceText?: string;
   createdAt: string;
   updatedAt: string;
 }

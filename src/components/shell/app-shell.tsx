@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { HardDrive, NotebookPen, Plus } from "lucide-react";
+import { HardDrive, NotebookPen, Plus, LogOut, Database } from "lucide-react";
 import { CaptureDialog } from "@/components/capture/capture-dialog";
 import { useJournalDraft } from "@/components/journal/journal-draft-provider";
 import { DataGate } from "@/components/shell/data-gate";
@@ -12,6 +12,8 @@ import { StorageDialog } from "@/components/shell/storage-dialog";
 import { Button } from "@/components/ui/button";
 import { formatDateKey } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { useCloudClient, useLifeStore } from "@/lib/data/provider";
+import { toast } from "sonner";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -57,6 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <UnsavedJournalNotice className="mx-3 mt-4" />
         <div className="mt-auto p-4">
           <DemoBadge onClick={() => setStorageOpen(true)} className="w-full" />
+          <SignOut />
         </div>
       </aside>
 
@@ -80,6 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex flex-wrap items-center gap-2 px-4 pt-3 lg:hidden">
           <DemoBadge onClick={() => setStorageOpen(true)} />
           <UnsavedJournalNotice />
+          <SignOut />
         </div>
         <DataGate>{children}</DataGate>
       </main>
@@ -123,6 +127,7 @@ function BrandMark() {
 }
 
 function DemoBadge({ onClick, className }: { onClick: () => void; className?: string }) {
+  const store = useLifeStore();
   return (
     <button
       type="button"
@@ -131,10 +136,10 @@ function DemoBadge({ onClick, className }: { onClick: () => void; className?: st
         "inline-flex cursor-pointer items-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-500/20 dark:text-amber-200",
         className,
       )}
-      title="About demo storage"
+      title="About data storage"
     >
-      <HardDrive className="size-3.5" aria-hidden />
-      Demo — saved in this browser
+      {store.isCloud ? <Database className="size-3.5" aria-hidden /> : <HardDrive className="size-3.5" aria-hidden />}
+      {store.isCloud ? "Supabase · private" : "Demo — saved in this browser"}
     </button>
   );
 }
@@ -156,4 +161,15 @@ function UnsavedJournalNotice({ className }: { className?: string }) {
       Unsaved journal changes ({formatDateKey(draft.date, { month: "short", day: "numeric" })})
     </Link>
   );
+}
+
+function SignOut() {
+  const client = useCloudClient();
+  const { isDirty } = useJournalDraft();
+  if (!client) return null;
+  return <Button className="mt-1" variant="ghost" size="sm" onClick={async () => {
+    if (isDirty && !window.confirm("You have unsaved journal edits. Sign out and discard them?")) return;
+    const { error } = await client.auth.signOut({ scope: "local" });
+    if (error) toast.error("Unable to sign out. Try again.");
+  }}><LogOut /> Sign out</Button>;
 }

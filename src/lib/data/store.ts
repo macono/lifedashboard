@@ -1,12 +1,12 @@
 /**
  * LifeStore: the single source of truth for app data in the browser.
  *
- * UI → hooks (useLifeData) → LifeStore → repository (localStorage today, Supabase later).
- * Actions are async so the UI already awaits them; swapping in a network-backed
- * repository won't change component code.
+ * UI → hooks (useLifeData) → LifeStore → repository (private Supabase or explicit local demo).
+ * The cloud adapter writes a single changed record and confirms the server response.
  */
 import { nowIso, todayKey, type DateKey } from "@/lib/dates";
 import { appendToSection, saveEntry } from "./journal";
+import type { CloudRepository } from "./cloud-repository";
 import type { LocalRepository } from "./local-repository";
 import { createSeedData } from "./seed";
 import * as T from "./tasks";
@@ -31,10 +31,12 @@ export class LifeStore {
   private state: StoreState = LOADING_STATE;
   private listeners = new Set<() => void>();
   private initialized = false;
+  private writing = false;
 
   constructor(
     private repo: LocalRepository,
     private clock: Clock = systemClock,
+    private cloud?: CloudRepository,
   ) {}
 
   getState = (): StoreState => this.state;
@@ -53,10 +55,21 @@ export class LifeStore {
   init(): void {
     if (this.initialized) return;
     this.initialized = true;
+    if (this.cloud) { void this.reloadCloud(); return; }
     this.reload({ seedIfEmpty: true });
   }
 
+  async reloadCloud(): Promise<void> {
+    if (!this.cloud || this.writing) return;
+    this.setState(LOADING_STATE);
+    try { this.setState({ status: "ready", data: await this.cloud.load() }); }
+    catch { this.setState({ status: "unavailable", error: "Could not load your Supabase records. Check your connection and try again." }); }
+  }
+
+  get isCloud(): boolean { return !!this.cloud; }
+
   reload({ seedIfEmpty = false } = {}): void {
+    if (this.cloud) { void this.reloadCloud(); return; }
     const result = this.repo.load();
     switch (result.kind) {
       case "ok":
@@ -87,7 +100,17 @@ export class LifeStore {
       : { ok: false, error: "Data isn't available right now, so nothing was changed." };
   }
 
-  private commit(next: AppData): Result<AppData> {
+  private async commit(next: AppData): Promise<Result<AppData>> {
+    if (this.cloud) {
+      if (this.writing || this.state.status !== "ready") return { ok: false, error: "Please wait for the current operation to finish." };
+      this.writing = true;
+      try {
+        const data = await this.cloud.save(this.state.data, next);
+        this.setState({ status: "ready", data });
+        return { ok: true, value: data };
+      } catch { return { ok: false, error: "Could not save or confirm the change. Refresh to check the latest data before retrying." }; }
+      finally { this.writing = false; }
+    }
     try {
       this.repo.save(next);
     } catch {
@@ -104,7 +127,7 @@ export class LifeStore {
     if (!task) return { ok: false, error: "That task no longer exists." };
     const changed = change(task, this.clock.now());
     if (!changed.ok) return changed;
-    const saved = this.commit({ ...data.value, tasks: data.value.tasks.map((t) => (t.id === id ? changed.value : t)) });
+    const saved = await this.commit({ ...data.value, tasks: data.value.tasks.map((t) => (t.id === id ? changed.value : t)) });
     return saved.ok ? changed : saved;
   }
 
@@ -115,7 +138,7 @@ export class LifeStore {
     if (!data.ok) return data;
     const created = T.createTask(input, this.clock.now());
     if (!created.ok) return created;
-    const saved = this.commit({ ...data.value, tasks: [...data.value.tasks, created.value] });
+    const saved = await this.commit({ ...data.value, tasks: [...data.value.tasks, created.value] });
     return saved.ok ? created : saved;
   }
 
@@ -143,7 +166,7 @@ export class LifeStore {
     const data = this.requireData();
     if (!data.ok) return data;
     if (!data.value.tasks.some((t) => t.id === id)) return { ok: false, error: "That task no longer exists." };
-    const saved = this.commit({ ...data.value, tasks: data.value.tasks.filter((t) => t.id !== id) });
+    const saved = await this.commit({ ...data.value, tasks: data.value.tasks.filter((t) => t.id !== id) });
     return saved.ok ? { ok: true, value: null } : saved;
   }
 
@@ -154,7 +177,7 @@ export class LifeStore {
     if (!data.ok) return data;
     const result = saveEntry(data.value.journalEntries, date, sections, this.clock.now());
     if (!result.ok) return result;
-    const saved = this.commit({ ...data.value, journalEntries: result.value.entries });
+    const saved = await this.commit({ ...data.value, journalEntries: result.value.entries });
     return saved.ok ? { ok: true, value: result.value.entry } : saved;
   }
 
@@ -163,7 +186,7 @@ export class LifeStore {
     if (!data.ok) return data;
     const result = appendToSection(data.value.journalEntries, date, section, text, this.clock.now());
     if (!result.ok) return result;
-    const saved = this.commit({ ...data.value, journalEntries: result.value.entries });
+    const saved = await this.commit({ ...data.value, journalEntries: result.value.entries });
     return saved.ok ? { ok: true, value: result.value.entry } : saved;
   }
 
@@ -174,6 +197,7 @@ export class LifeStore {
    * copied to a backup key in the same browser, so a reset is recoverable.
    */
   async resetDemoData(): Promise<Result<{ backupKey: string | null }>> {
+    if (this.cloud) return { ok: false, error: "Demo reset is disabled for real data." };
     const now = this.clock.now();
     let backupKey: string | null;
     try {
@@ -181,7 +205,7 @@ export class LifeStore {
     } catch {
       return { ok: false, error: "Couldn't make a backup copy first, so nothing was reset." };
     }
-    const saved = this.commit(createSeedData(this.clock.today(), now));
+    const saved = await this.commit(createSeedData(this.clock.today(), now));
     return saved.ok ? { ok: true, value: { backupKey } } : saved;
   }
 
