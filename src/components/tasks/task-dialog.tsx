@@ -105,6 +105,14 @@ function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }) {
         </DialogDescription>
       </DialogHeader>
 
+      {task && (task.sourceStatus || task.projectName || task.dueText || task.recurrence) && (
+        <div className="bg-muted/50 space-y-1 rounded-md p-3 text-xs">
+          {task.sourceStatus && <p><strong>Stored status:</strong> {task.sourceStatus}</p>}
+          {task.projectName && <p><strong>Project:</strong> {task.projectName}</p>}
+          {task.dueText && <p><strong>Original due information:</strong> {task.dueText}</p>}
+          {task.recurrence && <p><strong>Recurrence:</strong> {task.recurrence}</p>}
+        </div>
+      )}
       <form onSubmit={submit} className="grid gap-4" noValidate>
         <div className="grid gap-2">
           <Label htmlFor="task-title">Title</Label>
@@ -216,7 +224,7 @@ function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this task?</AlertDialogTitle>
             <AlertDialogDescription>
-              &ldquo;{task?.title}&rdquo; and its progress notes will be permanently removed from this browser.
+              &ldquo;{task?.title}&rdquo; and its progress notes will be permanently removed from the dashboard.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

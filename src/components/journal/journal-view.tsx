@@ -139,6 +139,7 @@ export function JournalView() {
             </div>
           )}
 
+          {entry?.sourceText && <details className="bg-card mb-4 rounded-xl border p-4"><summary className="cursor-pointer text-sm font-semibold">Original imported journal</summary><p className="text-muted-foreground mt-3 whitespace-pre-wrap break-words text-sm">{entry.sourceText}</p></details>}
           <div className="grid gap-4">
             {JOURNAL_SECTIONS.map((section, i) => {
               const value = draftHere?.sections[section.id] ?? saved[section.id];

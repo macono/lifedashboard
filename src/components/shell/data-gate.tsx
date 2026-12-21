@@ -27,6 +27,7 @@ export function useReady(): Ready {
 
 export function DataGate({ children }: { children: ReactNode }) {
   const state = useLifeState();
+  const store = useLifeStore();
   const today = useToday();
 
   if (state.status === "loading" || today === null) {
@@ -39,12 +40,9 @@ export function DataGate({ children }: { children: ReactNode }) {
   }
   if (state.status === "unavailable") {
     return (
-      <ProblemPanel title="Browser storage isn't available">
+      <ProblemPanel title={store.isCloud ? "Supabase data unavailable" : "Browser storage isn't available"}>
         <p>{state.error}</p>
-        <p>
-          This demo keeps data in your browser. Try a normal (non-private) window, or allow site data for this address,
-          then reload.
-        </p>
+        {store.isCloud ? <Button variant="outline" onClick={() => void store.reloadCloud()}>Try again</Button> : <p>This demo keeps data in your browser. Try a normal (non-private) window, or allow site data for this address, then reload.</p>}
       </ProblemPanel>
     );
   }

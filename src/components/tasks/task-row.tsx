@@ -43,8 +43,8 @@ export function TaskRow({ task, today, onOpen, compact = false }: { task: Task; 
         </button>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
           <DueChip task={task} today={today} />
-          {!compact && <StatusChip status={task.status} />}
-          <PriorityChip priority={task.priority} />
+          {!compact && <StatusChip status={task.status} label={task.sourceStatus} />}
+          <PriorityChip priority={task.priority} label={task.sourcePriority ?? (store.isCloud ? "Unspecified" : undefined)} />
           {task.isExample && <ExampleChip />}
           {!compact && task.notes.length > 0 && (
             <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">

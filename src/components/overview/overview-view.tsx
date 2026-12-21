@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DEMO_MODE } from "@/lib/data/provider";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowRight, CalendarClock, CalendarRange, CircleCheck, Flag, NotebookPen, Plug } from "lucide-react";
 import { useReady } from "@/components/shell/data-gate";
@@ -152,8 +153,8 @@ export function OverviewView() {
             </div>
             <dl className="grid gap-1.5 text-sm">
               {[
-                ["Tasks", "Demo · this browser"],
-                ["Daily Journal", "Demo · this browser"],
+                ["Tasks", DEMO_MODE ? "Demo · this browser" : "Connected · Supabase"],
+                ["Daily Journal", DEMO_MODE ? "Demo · this browser" : "Connected · Supabase"],
                 ["Calendar", "Not connected"],
                 ["Finances", "Not connected"],
                 ["Health", "Not connected"],

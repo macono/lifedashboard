@@ -19,12 +19,12 @@ const STATUS_STYLES: Record<TaskStatus, string> = {
   done: "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-200",
 };
 
-export function PriorityChip({ priority }: { priority: TaskPriority }) {
-  return <span className={cn(chip, PRIORITY_STYLES[priority])}>{PRIORITY_LABELS[priority]}</span>;
+export function PriorityChip({ priority, label }: { priority: TaskPriority; label?: string }) {
+  return <span className={cn(chip, PRIORITY_STYLES[priority])}>{label ?? PRIORITY_LABELS[priority]}</span>;
 }
 
-export function StatusChip({ status }: { status: TaskStatus }) {
-  return <span className={cn(chip, STATUS_STYLES[status])}>{STATUS_LABELS[status]}</span>;
+export function StatusChip({ status, label }: { status: TaskStatus; label?: string }) {
+  return <span className={cn(chip, STATUS_STYLES[status])}>{label ?? STATUS_LABELS[status]}</span>;
 }
 
 export function ExampleChip() {

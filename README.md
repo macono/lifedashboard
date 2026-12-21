@@ -84,3 +84,48 @@ Store actions are already `async` and return `{ ok, value | error }`. A Supabase
 
 - This project uses Next.js 16 with `cacheComponents`. When you navigate away from a page, Next.js keeps it mounted but hidden, so its state is preserved.
 - To add a shadcn component, run `npx shadcn@latest add <name>`. `components.json` is already configured.
+
+## Increment 2 — private Supabase + Cloudflare
+
+Production is a static Next.js export, served by Cloudflare Workers Static Assets.
+Authentication and data are handled by Supabase in the browser with the publishable
+key and the signed-in user's RLS-protected access. No server/service-role key,
+password, private record, or owner identity is checked into this repository.
+
+### Cloudflare Workers deployment (Git integration)
+
+1. Select this repository with project name `lifedashboard`.
+2. Set **build command** `npm run build`, **deploy command** `npx wrangler deploy`.
+3. Before the production build, add **build-time environment variables**
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   from the Supabase project's API settings. Use the modern publishable key
+   (`sb_publishable_...`), never a secret/service-role key. If not configured,
+   the app stops at a configuration screen rather than showing sample data.
+4. Turn preview builds off for this personal dashboard unless needed.
+5. Deploy, open the assigned `workers.dev` URL, and sign in with the existing
+   Supabase Auth account (email and password). No registration flow is enabled
+   by the app. Bookmark the URL on the phone.
+
+### Development
+
+Create a git-ignored `.env.local` containing those same two public variables.
+Run `npm ci`, then `npm run dev`. For an explicit local demo instead, set
+`NEXT_PUBLIC_DASHBOARD_MODE=demo`. Do not set this for production.
+Run `npm run check` for typecheck, lint and tests; `npm run build` for static
+output and `npx wrangler deploy --dry-run` to check deployment packaging.
+
+### Scope and validation
+
+Overview, Tasks, Journal, and text Capture are connected to the owner-scoped
+`tasks` and `daily_journal` tables. Refresh the page to read updates from other
+devices. Writes patch a single record rather than replacing a table, use
+`updated_at` as a conflict check, and only show success after Supabase returns
+the record. Other writers should also maintain `updated_at`. Original imported
+journal text is displayed separately and not overwritten by the structured
+journal editor. Verification/scheduling tasks are grouped under Waiting with
+their original statuses shown. Other dashboard modules are planned, not active.
+
+Before using it as the daily system of record, sign in on the deployed site,
+confirm existing task/journal counts, create a clearly marked test task, refresh
+on a second device, complete and then delete that test task, and verify the
+signed-out screen. Save a test journal section only on a date reserved for testing.
