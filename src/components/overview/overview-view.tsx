@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { formatDateKey, formatTimestamp } from "@/lib/dates";
 import { filledSectionCount, findEntry } from "@/lib/data/journal";
 import { derivePriorities, dueState, isOpen, sortTasks, summarizeTasks, type TaskView } from "@/lib/data/tasks";
-import { PLANNED_MODULES } from "@/lib/modules";
+import { MODULES } from "@/lib/modules";
 import { cn } from "@/lib/utils";
 
 function greeting(hour: number) {
@@ -155,9 +155,9 @@ export function OverviewView() {
               {[
                 ["Tasks", DEMO_MODE ? "Demo · this browser" : "Connected · Supabase"],
                 ["Daily Journal", DEMO_MODE ? "Demo · this browser" : "Connected · Supabase"],
-                ["Calendar", "Not connected"],
-                ["Finances", "Not connected"],
-                ["Health", "Not connected"],
+                ["Calendar", "Saved records · no live sync"],
+                ["Finances", "Saved records · no live sync"],
+                ["Health", "Saved records · no live sync"],
                 ["Home security", "Not connected"],
               ].map(([name, status]) => (
                 <div key={name} className="flex justify-between gap-3">
@@ -170,22 +170,21 @@ export function OverviewView() {
         </div>
       </div>
 
-      {/* Planned modules */}
-      <section aria-labelledby="planned-heading" className="mt-8">
-        <h2 id="planned-heading" className="text-muted-foreground mb-3 text-sm font-semibold tracking-wide uppercase">
-          Planned modules
-        </h2>
+      <section aria-labelledby="sections-heading" className="mt-8">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 id="sections-heading" className="text-sm font-semibold">All dashboard sections</h2>
+          <Link href="/sections" className="text-primary text-xs hover:underline">Browse all {MODULES.length} sections</Link>
+        </div>
         <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-          {PLANNED_MODULES.map((m) => (
-            <li key={m.name} className="flex items-center gap-2.5 rounded-lg border border-dashed px-3 py-2" title={m.note}>
-              <m.icon className="text-muted-foreground size-4 shrink-0" aria-hidden />
-              <span className="text-muted-foreground min-w-0 flex-1 text-xs leading-snug sm:text-sm">{m.name}</span>
+          {MODULES.filter(module => module.href !== "/").map(module => (
+            <li key={module.code}>
+              <Link href={module.href} className="bg-card hover:border-primary/60 flex h-full items-center gap-2.5 rounded-lg border px-3 py-3 transition-colors">
+                <module.icon className="text-primary size-4 shrink-0" aria-hidden />
+                <span className="min-w-0 flex-1 text-xs leading-snug sm:text-sm">{module.name}</span>
+              </Link>
             </li>
           ))}
         </ul>
-        <p className="text-muted-foreground mt-3 text-xs">
-          Planned — not built yet. Integrations such as LifeLock and Vivint will only be added through legitimate, supported connections.
-        </p>
       </section>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ListTodo, Plus } from "lucide-react";
 import { useReady } from "@/components/shell/data-gate";
@@ -131,6 +132,7 @@ export function TasksView() {
         </p>
       )}
 
+      <Link className="text-primary mt-4 inline-block text-sm hover:underline" href="/sections/task-sources">View task source evidence</Link>
       <TaskDialog open={dialogOpen} task={openTask} onClose={() => setParams({ task: null })} />
     </div>
   );
