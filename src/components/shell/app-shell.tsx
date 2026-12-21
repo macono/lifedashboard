@@ -23,7 +23,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isOverview = pathname === "/";
 
   return (
-    <div className="min-h-dvh lg:pl-64">
+    <div className="dashboard-shell min-h-dvh lg:pl-64">
       {/* Desktop sidebar */}
       <aside className="dark bg-background text-foreground fixed inset-y-0 left-0 hidden w-64 flex-col border-r lg:flex">
         <Link href="/" className="flex items-center gap-3 px-5 pt-6 pb-5">
@@ -88,22 +88,22 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main
         className={cn(
-          "min-h-dvh pb-24 lg:pb-10",
+          "dashboard-main min-h-dvh pb-24 lg:pb-10",
           isOverview ? "dark bg-background text-foreground" : "bg-background text-foreground",
         )}
       >
-        <div className="flex flex-wrap items-center gap-2 px-4 pt-3 lg:hidden">
+        <div className="dashboard-mobile-status flex flex-wrap items-center gap-2 px-4 pt-3 lg:hidden">
           <DemoBadge onClick={() => setStorageOpen(true)} />
           <UnsavedJournalNotice />
           <SignOut />
         </div>
-        {pathname.startsWith("/sections") ? children : <DataGate>{children}</DataGate>}
+        {(pathname.startsWith("/sections") || pathname === "/briefing") ? children : <DataGate>{children}</DataGate>}
       </main>
 
       {/* Mobile bottom navigation */}
       <nav
         aria-label="Main"
-        className="dark bg-background text-foreground fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="dark bg-background text-foreground fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const active = isActive(pathname, item.href);
