@@ -129,3 +129,17 @@ Before using it as the daily system of record, sign in on the deployed site,
 confirm existing task/journal counts, create a clearly marked test task, refresh
 on a second device, complete and then delete that test task, and verify the
 signed-out screen. Save a test journal section only on a date reserved for testing.
+
+## Increment 3 — all dashboard sections
+
+The desktop sidebar and phone Sections menu expose the 24 registered dashboard
+sections. Existing Tasks, Daily Journal and Executive Overview remain available.
+All other sections contain authenticated, searchable, paginated read-only
+record views over their registered Supabase tables, plus links to journal
+summaries and task import evidence. A section with no rows is explicitly empty.
+These views read only allowlisted columns, never fetch arbitrary table names or
+credentials, and do not write or delete records. Photo/document references are
+links, not a media-file migration. External data feeds, advanced analytics,
+editing workflows and automation controls still require separate increments.
+New records are loaded from Supabase on demand; no private record data is baked
+into Cloudflare's static export. Sign out to clear displayed data from memory.

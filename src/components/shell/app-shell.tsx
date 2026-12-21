@@ -12,6 +12,7 @@ import { StorageDialog } from "@/components/shell/storage-dialog";
 import { Button } from "@/components/ui/button";
 import { formatDateKey } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { MODULES, MODULE_GROUPS } from "@/lib/modules";
 import { useCloudClient, useLifeStore } from "@/lib/data/provider";
 import { toast } from "sonner";
 
@@ -37,9 +38,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Plus /> Capture
           </Button>
         </div>
-        <nav aria-label="Main" className="mt-6 flex flex-col gap-1 px-3">
+        <nav aria-label="Main" className="mt-6 min-h-0 flex-1 space-y-4 overflow-y-auto px-3 pb-4">
           {NAV_ITEMS.map((item) => {
-            const active = isActive(pathname, item.href);
+            const active = item.href === "/sections" ? pathname === "/sections" : isActive(pathname, item.href);
             return (
               <Link
                 key={item.href}
@@ -55,9 +56,20 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
+          {MODULE_GROUPS.filter(group => group !== "Overview").map(group => (
+            <div key={group} className="space-y-1">
+              <p className="text-muted-foreground px-3 text-xs font-medium">{group}</p>
+              {MODULES.filter(module => module.group === group && module.href.startsWith("/sections/")).map(module => (
+                <Link key={module.code} href={module.href} aria-current={pathname === module.href ? "page" : undefined}
+                  className={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors", pathname === module.href ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground")}>
+                  <module.icon className="size-4 shrink-0" aria-hidden/><span className="min-w-0 leading-snug">{module.name}</span>
+                </Link>
+              ))}
+            </div>
+          ))}
         </nav>
         <UnsavedJournalNotice className="mx-3 mt-4" />
-        <div className="mt-auto p-4">
+        <div className="shrink-0 border-t p-4">
           <DemoBadge onClick={() => setStorageOpen(true)} className="w-full" />
           <SignOut />
         </div>
@@ -85,13 +97,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <UnsavedJournalNotice />
           <SignOut />
         </div>
-        <DataGate>{children}</DataGate>
+        {pathname.startsWith("/sections") ? children : <DataGate>{children}</DataGate>}
       </main>
 
       {/* Mobile bottom navigation */}
       <nav
         aria-label="Main"
-        className="dark bg-background text-foreground fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="dark bg-background text-foreground fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const active = isActive(pathname, item.href);

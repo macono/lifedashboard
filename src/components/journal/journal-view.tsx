@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { ChevronLeft, ChevronRight, NotebookPen, Save } from "lucide-react";
@@ -84,6 +85,7 @@ export function JournalView() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Daily Journal</h1>
           <p className="text-muted-foreground text-sm">One entry per day, in eight sections.</p>
+          <Link className="text-primary mt-1 inline-block text-sm hover:underline" href="/sections/journal-summaries">View journal summaries</Link>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="icon" onClick={() => goToDate(addDays(date, -1))} aria-label="Previous day">

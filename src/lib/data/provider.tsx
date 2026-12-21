@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 
 const StoreContext = createContext<LifeStore | null>(null);
 const ClientContext = createContext<SupabaseClient | null>(null);
+const OwnerContext = createContext<string | null>(null);
 const getServerState = (): StoreState => LOADING_STATE;
 export const DEMO_MODE = process.env.NEXT_PUBLIC_DASHBOARD_MODE === "demo";
 
@@ -34,7 +35,7 @@ function AuthenticatedProvider({ url, publishableKey, children }: { url: string;
   if (session === undefined) return <AuthPanel><p role="status">Checking your session…</p></AuthPanel>;
   if (!session) return <SignIn client={client} />;
   // A different signed-in user receives a new store (and journal draft). Nothing is persisted in demo storage.
-  return <ClientContext.Provider value={client}><StoreProvider key={session.user.id} client={client} owner={session.user.id}>{children}</StoreProvider></ClientContext.Provider>;
+  return <ClientContext.Provider value={client}><OwnerContext.Provider value={session.user.id}><StoreProvider key={session.user.id} client={client} owner={session.user.id}>{children}</StoreProvider></OwnerContext.Provider></ClientContext.Provider>;
 }
 
 function StoreProvider({ children, client, owner }: { children: ReactNode; client?: SupabaseClient; owner?: string }) {
@@ -77,6 +78,7 @@ function SignIn({ client }: { client: SupabaseClient }) {
 }
 
 export function useCloudClient() { return useContext(ClientContext); }
+export function useCloudOwner() { return useContext(OwnerContext); }
 export function useLifeStore(): LifeStore {
   const store = useContext(StoreContext);
   if (!store) throw new Error("useLifeStore must be used inside <LifeDataProvider>");

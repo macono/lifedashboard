@@ -1,40 +1,85 @@
-import {
+import { Wallet, NotebookPen, ListTodo, CalendarDays, ShieldCheck, Camera, GraduationCap, HeartPulse, Target, Lightbulb, House, LockKeyhole, Sunrise, Inbox, Workflow, BriefcaseBusiness, ChartCandlestick, Building2, Users, Clapperboard, LayoutDashboard, Mail, Plug, Settings, type LucideIcon } from "lucide-react";
 
-  Camera,
-  Car,
-  GraduationCap,
-  HeartPulse,
-  House,
-  Lightbulb,
-  LockKeyhole,
-  Plane,
-  ShieldCheck,
-  Sunrise,
-  Target,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
-
-export interface PlannedModule {
-  name: string;
-  icon: LucideIcon;
-  note?: string;
-}
-
-/** Roadmap modules not built yet. Shown honestly as "Planned". */
-export const PLANNED_MODULES: PlannedModule[] = [
-  { name: "Financial Overview", icon: Wallet },
-  { name: "Calendar & Travel", icon: Plane },
-  { name: "LifeLock", icon: ShieldCheck, note: "Needs a legitimate integration" },
-  { name: "Home Security / Vivint", icon: House, note: "Needs a legitimate integration" },
-  { name: "Photo & Travel Journal", icon: Camera },
-  { name: "Learning Center", icon: GraduationCap },
-  { name: "Health & Wellness", icon: HeartPulse },
-  { name: "Goals & Milestones", icon: Target },
-  { name: "Ideas & Projects", icon: Lightbulb },
-  { name: "Home & Vehicle", icon: Car },
-  { name: "Digital Vault & Emergency Planning", icon: LockKeyhole },
-  { name: "AI Daily Briefing", icon: Sunrise },
+// Static, non-personal catalog mirrors the registered Supabase sections.
+// Only the authenticated browser requests records. No private values are compiled into the website.
+export interface TableSpec { table: string; label: string; title: string; summary: string[]; fields: string[]; order: string }
+export const TABLES: Record<string, TableSpec> = {
+  financial_accounts: { table: "financial_accounts", label: "Accounts", title: "name", summary: ["account_type","institution","status"], fields: ["source_url","name","account_type","institution","currency","status"], order: "id" },
+  financial_snapshots: { table: "financial_snapshots", label: "Financial snapshots", title: "metric", summary: ["value","currency","as_of_date","verification_status"], fields: ["source_url","metric","as_of_date","value","currency","verification_status"], order: "id" },
+  financial_transactions: { table: "financial_transactions", label: "Transactions", title: "description", summary: ["transaction_date","amount","currency","category"], fields: ["source_url","description","transaction_date","amount","currency","category","account_name"], order: "id" },
+  daily_journal: { table: "daily_journal", label: "Journal entries", title: "title", summary: ["entry_date"], fields: ["source_url","entry_date","title","entry_text","sections","timezone"], order: "id" },
+  journal_summaries: { table: "journal_summaries", label: "Journal summaries", title: "title", summary: ["period_start","period_end"], fields: ["source_url","title","period_start","period_end","summary_text"], order: "id" },
+  tasks: { table: "tasks", label: "Tasks", title: "title", summary: ["status","priority","due_date"], fields: ["source_url","title","description","status","priority","project_name","first_recorded","captured_at","due_date","due_text","recurrence","completed_date","completion_confirmed_date","task_type"], order: "id" },
+  task_sources: { table: "task_sources", label: "Task source evidence", title: "task_source_key", summary: ["source_record_key"], fields: ["source_url","task_source_key","source_record_key","evidence"], order: "id" },
+  calendar_events: { table: "calendar_events", label: "Calendar events", title: "title", summary: ["starts_at","location","status"], fields: ["source_url","title","starts_at","ends_at","location","description","status"], order: "id" },
+  travel_entries: { table: "travel_entries", label: "Travel entries", title: "place", summary: ["visit_date","city","category"], fields: ["source_url","place","visit_date","city","state_region","country","category","notes","work_friendly","food","view_description","latitude","longitude","gps_status","map_url","photo_urls","tags"], order: "id" },
+  security_items: { table: "security_items", label: "Security records", title: "title", summary: ["item_type","status","reviewed_at"], fields: ["source_url","title","item_type","status","notes","reviewed_at"], order: "id" },
+  photo_journal: { table: "photo_journal", label: "Photo journal entries", title: "title", summary: ["taken_date","location","transfer_status"], fields: ["source_url","title","taken_date","location","caption","external_url","mime_type","transfer_status"], order: "id" },
+  learning_plans: { table: "learning_plans", label: "Learning plans", title: "title", summary: ["completed_lessons","total_lessons","status"], fields: ["source_url","title","description","status","total_lessons","completed_lessons","progress_notes"], order: "id" },
+  learning_lessons: { table: "learning_lessons", label: "Lessons", title: "title", summary: ["plan_name","week_number","status"], fields: ["source_url","title","plan_name","week_number","day_number","description","status","quiz_score","completed_date"], order: "id" },
+  health_metrics: { table: "health_metrics", label: "Measurements", title: "metric", summary: ["value","unit","measured_date"], fields: ["source_url","metric","measured_at","measured_date","value","unit","notes","verification_status"], order: "id" },
+  medications: { table: "medications", label: "Medications", title: "name", summary: ["dose_text","frequency","status"], fields: ["source_url","name","dose_text","frequency","start_date","status","notes"], order: "id" },
+  wellness_logs: { table: "wellness_logs", label: "Wellness logs", title: "log_type", summary: ["entry_date","duration_minutes"], fields: ["source_url","entry_date","log_type","description","duration_minutes"], order: "id" },
+  goals: { table: "goals", label: "Goals", title: "title", summary: ["status","target_date","target_value"], fields: ["source_url","title","description","status","target_date","target_value","unit"], order: "id" },
+  milestones: { table: "milestones", label: "Milestones", title: "title", summary: ["goal_name","target_date","status"], fields: ["source_url","title","goal_name","target_date","completed_date","status"], order: "id" },
+  ideas: { table: "ideas", label: "Ideas", title: "title", summary: ["category","captured_date","status"], fields: ["source_url","title","category","idea_type","captured_text","captured_date","verbatim_text","ai_summary","follow_up","status","project_name"], order: "id" },
+  projects: { table: "projects", label: "Projects", title: "name", summary: ["category","status"], fields: ["source_url","name","description","status","category","external_url"], order: "id" },
+  home_assets: { table: "home_assets", label: "Assets", title: "name", summary: ["asset_type","location","status"], fields: ["source_url","name","asset_type","location","status","notes"], order: "id" },
+  maintenance_tasks: { table: "maintenance_tasks", label: "Maintenance tasks", title: "title", summary: ["area","due_date","status"], fields: ["source_url","title","area","asset_name","status","responsible_party","due_date","completed_date","acceptance_criteria","notes"], order: "id" },
+  home_notes: { table: "home_notes", label: "Home notes", title: "title", summary: ["note_type"], fields: ["source_url","title","note_type","body"], order: "id" },
+  vault_documents: { table: "vault_documents", label: "Document references", title: "title", summary: ["document_type","expiration_date"], fields: ["source_url","title","document_type","external_url","expiration_date","notes"], order: "id" },
+  emergency_contacts: { table: "emergency_contacts", label: "Emergency contacts", title: "name", summary: ["relationship","phone"], fields: ["source_url","name","relationship","phone","email","notes"], order: "id" },
+  daily_briefings: { table: "daily_briefings", label: "Daily briefings", title: "briefing_date", summary: ["status","generated_at"], fields: ["source_url","briefing_date","summary_text","sections","generated_at","status"], order: "id" },
+  capture_inbox: { table: "capture_inbox", label: "Capture inbox", title: "title", summary: ["input_type","review_status"], fields: ["source_url","title","input_type","captured_text","review_status","classification"], order: "id" },
+  automations: { table: "automations", label: "Automations", title: "title", summary: ["schedule_text","status"], fields: ["source_url","title","description","schedule_text","timezone","status"], order: "id" },
+  automation_runs: { table: "automation_runs", label: "Run history", title: "automation_name", summary: ["started_at","status"], fields: ["source_url","automation_name","started_at","ended_at","status","error_summary"], order: "id" },
+  businesses: { table: "businesses", label: "Businesses", title: "name", summary: ["business_type","parent_name","status"], fields: ["source_url","name","business_type","parent_name","status","description"], order: "id" },
+  business_records: { table: "business_records", label: "Business records", title: "title", summary: ["business_name","record_type","status"], fields: ["source_url","title","business_name","record_type","status","description"], order: "id" },
+  trading_strategies: { table: "trading_strategies", label: "Trading strategies", title: "name", summary: ["status"], fields: ["source_url","name","description","status","parameters"], order: "id" },
+  trades: { table: "trades", label: "Trade records", title: "symbol", summary: ["executed_at","side","trading_mode"], fields: ["source_url","symbol","executed_at","side","quantity","price","fees","realized_pnl","trading_mode","strategy_name"], order: "id" },
+  investment_positions: { table: "investment_positions", label: "Investment positions", title: "symbol", summary: ["as_of_date","quantity","price"], fields: ["source_url","symbol","asset_type","as_of_date","quantity","price","account_name"], order: "id" },
+  properties: { table: "properties", label: "Properties", title: "name", summary: ["property_type","location","status"], fields: ["source_url","name","location","property_type","status","notes"], order: "id" },
+  rental_records: { table: "rental_records", label: "Rental records", title: "title", summary: ["property_name","record_type","status"], fields: ["source_url","title","property_name","record_type","start_date","end_date","amount","status","notes"], order: "id" },
+  contacts: { table: "contacts", label: "Contacts", title: "name", summary: ["contact_type","organization"], fields: ["source_url","name","contact_type","organization","email","phone","notes"], order: "id" },
+  contact_interactions: { table: "contact_interactions", label: "Interactions", title: "contact_name", summary: ["interaction_date","interaction_type"], fields: ["source_url","contact_name","interaction_date","interaction_type","notes"], order: "id" },
+  creative_projects: { table: "creative_projects", label: "Creative projects", title: "title", summary: ["medium","status"], fields: ["source_url","title","medium","description","status"], order: "id" },
+  creative_scenes: { table: "creative_scenes", label: "Scenes and writing", title: "title", summary: ["project_name","scene_order","status"], fields: ["source_url","title","project_name","captured_text","verbatim_text","ai_summary","characters","setting","scene_order","development_notes","status"], order: "id" },
+  email_intelligence: { table: "email_intelligence", label: "Email summaries", title: "subject", summary: ["received_at","category","action_required"], fields: ["source_url","subject","provider","sender","received_at","category","summary","action_required"], order: "id" },
+  integrations: { table: "integrations", label: "Integration records", title: "name", summary: ["provider","resource_type","status"], fields: ["name","provider","resource_type","resource_url","status","notes"], order: "id" },
+  dashboard_settings: { table: "dashboard_settings", label: "Saved settings", title: "setting_key", summary: [], fields: ["setting_key"], order: "id" },
+  dashboard_sections: { table: "dashboard_sections", label: "Dashboard modules", title: "name", summary: ["group_name"], fields: ["section_code","name","group_name","navigation_order","is_system_page"], order: "navigation_order" },
+};
+export interface DashboardModule { code: string; slug: string; name: string; group: string; description: string; icon: LucideIcon; href: string; tables: string[] }
+export const MODULES: DashboardModule[] = [
+  { code: "LD-01", slug: "financial-overview", name: "Financial Overview", group: "Finances", description: "Financial accounts, stored balances and transactions.", icon: Wallet, href: "/sections/financial-overview", tables: ["financial_snapshots","financial_accounts","financial_transactions"] },
+  { code: "LD-02", slug: "daily-journal", name: "Daily Journal", group: "Personal", description: "Daily writing and journal history.", icon: NotebookPen, href: "/journal", tables: ["daily_journal","journal_summaries"] },
+  { code: "LD-03", slug: "task-management", name: "Task Management", group: "Personal", description: "Action items, due dates and task progress.", icon: ListTodo, href: "/tasks", tables: ["tasks","task_sources"] },
+  { code: "LD-04", slug: "calendar-travel", name: "Calendar & Travel", group: "Personal", description: "Saved calendar events and travel records; not a live calendar feed.", icon: CalendarDays, href: "/sections/calendar-travel", tables: ["calendar_events","travel_entries"] },
+  { code: "LD-05", slug: "security-center", name: "Security Center", group: "Personal", description: "Recorded security checks and follow-ups. No live LifeLock or Vivint connection.", icon: ShieldCheck, href: "/sections/security-center", tables: ["security_items"] },
+  { code: "LD-06", slug: "photo-journal", name: "Photo Journal", group: "Personal", description: "Saved photo captions, dates and original links. Image files have not all been transferred.", icon: Camera, href: "/sections/photo-journal", tables: ["photo_journal","travel_entries"] },
+  { code: "LD-07", slug: "learning-center", name: "Learning Center", group: "Personal", description: "Learning plans, lesson records and progress.", icon: GraduationCap, href: "/sections/learning-center", tables: ["learning_plans","learning_lessons"] },
+  { code: "LD-08", slug: "health-wellness", name: "Health & Wellness", group: "Personal", description: "Recorded health measurements, medication and wellness logs.", icon: HeartPulse, href: "/sections/health-wellness", tables: ["health_metrics","medications","wellness_logs"] },
+  { code: "LD-09", slug: "goals-milestones", name: "Goals & Milestones", group: "Personal", description: "Personal targets and milestone records.", icon: Target, href: "/sections/goals-milestones", tables: ["goals","milestones"] },
+  { code: "LD-10", slug: "ideas-projects", name: "Ideas & Projects", group: "Personal", description: "Captured ideas, project records and follow-ups.", icon: Lightbulb, href: "/sections/ideas-projects", tables: ["ideas","projects"] },
+  { code: "LD-11", slug: "home-vehicle", name: "Home & Vehicle", group: "Personal", description: "Property and vehicle assets, maintenance tasks and notes.", icon: House, href: "/sections/home-vehicle", tables: ["home_assets","maintenance_tasks","home_notes"] },
+  { code: "LD-12", slug: "digital-vault", name: "Digital Vault", group: "Personal", description: "Document references and emergency contacts. Passwords and authenticator secrets are not stored here.", icon: LockKeyhole, href: "/sections/digital-vault", tables: ["vault_documents","emergency_contacts"] },
+  { code: "LD-13", slug: "daily-briefing", name: "AI Daily Briefing", group: "AI", description: "Saved briefing entries; generation is a separate automation.", icon: Sunrise, href: "/sections/daily-briefing", tables: ["daily_briefings"] },
+  { code: "LD-14", slug: "capture-inbox", name: "Universal Capture Inbox", group: "AI", description: "Review saved capture records. Use the Capture button to create a task or append to the journal.", icon: Inbox, href: "/sections/capture-inbox", tables: ["capture_inbox"] },
+  { code: "LD-15", slug: "automation-center", name: "Automation Center", group: "AI", description: "Registered automations and recorded run history; no live execution controls.", icon: Workflow, href: "/sections/automation-center", tables: ["automations","automation_runs"] },
+  { code: "LD-16", slug: "business-management", name: "Business Management", group: "Business", description: "Business entities, records and activities.", icon: BriefcaseBusiness, href: "/sections/business-management", tables: ["businesses","business_records"] },
+  { code: "LD-17", slug: "investment-trading", name: "Investment & Trading Center", group: "Business", description: "Stored strategy, trade and position records; no live brokerage connection or trading controls.", icon: ChartCandlestick, href: "/sections/investment-trading", tables: ["trading_strategies","trades","investment_positions"] },
+  { code: "LD-18", slug: "property-rental", name: "Property & Rental Management", group: "Business", description: "Property and rental records.", icon: Building2, href: "/sections/property-rental", tables: ["properties","rental_records"] },
+  { code: "LD-19", slug: "contacts-relationships", name: "Contacts & Relationships", group: "Business", description: "Saved contacts and interactions.", icon: Users, href: "/sections/contacts-relationships", tables: ["contacts","contact_interactions"] },
+  { code: "LD-20", slug: "creative-studio", name: "Creative Studio", group: "Business", description: "Original creative projects, scenes and development notes.", icon: Clapperboard, href: "/sections/creative-studio", tables: ["creative_projects","creative_scenes"] },
+  { code: "LD-21", slug: "executive-overview", name: "Executive Overview", group: "Overview", description: "Tasks, journal and executive overview.", icon: LayoutDashboard, href: "/", tables: ["dashboard_sections","daily_briefings","financial_snapshots"] },
+  { code: "LD-22", slug: "email-intelligence", name: "AI Email Intelligence", group: "AI", description: "Recorded email summaries and action flags; no live inbox scanning in this view.", icon: Mail, href: "/sections/email-intelligence", tables: ["email_intelligence"] },
+  { code: "LD-23", slug: "integrations", name: "Integrations", group: "System", description: "Saved integration references and connection status records.", icon: Plug, href: "/sections/integrations", tables: ["integrations"] },
+  { code: "LD-24", slug: "settings", name: "Settings", group: "System", description: "Recorded dashboard settings. Setting values are not exposed in this view.", icon: Settings, href: "/sections/settings", tables: ["dashboard_settings"] },
 ];
-
+export const MODULE_GROUPS = ["Overview", "Personal", "Finances", "Business", "AI", "System"];
+export const SUPPLEMENTAL_MODULES: DashboardModule[] = [
+  { code: "LD-02-history", slug: "journal-summaries", name: "Journal summaries", group: "Personal", description: "Stored summaries of your journal.", icon: NotebookPen, href: "/sections/journal-summaries", tables: ["journal_summaries"] },
+  { code: "LD-03-evidence", slug: "task-sources", name: "Task source evidence", group: "Personal", description: "Preserved references and evidence from task imports.", icon: ListTodo, href: "/sections/task-sources", tables: ["task_sources"] },
+];
+export const RECORD_MODULES = [...MODULES.filter((m) => m.href.startsWith("/sections/")), ...SUPPLEMENTAL_MODULES];
 export const CAPTURE_PLANNED_NOTE = "Voice, photos, files, and AI sorting are planned for Capture.";
