@@ -84,3 +84,35 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Keep the live presentation usable on phones and in browser fullscreen. */
+:fullscreen:has(.briefing-screen) {
+  background: #f8fafc;
+  overflow-y: auto;
+  max-width: none;
+}
+@media print {
+  @page { size: landscape; margin: 12mm; }
+  body:has(.briefing-print) .dashboard-shell { padding: 0 !important; min-height: 0; }
+  body:has(.briefing-print) .dashboard-shell > :not(.dashboard-main),
+  body:has(.briefing-print) .dashboard-mobile-status,
+  body:has(.briefing-print) .briefing-player > :not(.briefing-print) { display: none !important; }
+  body:has(.briefing-print) .dashboard-main,
+  body:has(.briefing-print) .briefing-player { padding: 0 !important; margin: 0 !important; min-height: 0; max-width: none; }
+  body:has(.briefing-print) .briefing-print { display: block !important; margin: 0 !important; width: 100%; }
+  .briefing-print .briefing-slide > .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .briefing-print .briefing-slide { padding: 16px; }
+  .briefing-print .briefing-slide h1 { font-size: 24px; }
+  .briefing-print .briefing-slide {
+    break-inside: avoid;
+    break-after: page;
+    color: #111827 !important;
+    background: #fff !important;
+    border: 1px solid #ddd;
+  }
+  .briefing-print .briefing-slide:last-child { break-after: auto; }
+  .briefing-print .briefing-slide * { color: #111827 !important; border-color: #ddd !important; }
+  .briefing-print .briefing-slide section { background: #f8fafc !important; }
+  .briefing-print .briefing-detail { display: none; }
+  body:has(.briefing-print) .briefing-screen { display: none; }
+}

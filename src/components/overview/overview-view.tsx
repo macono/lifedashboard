@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { DEMO_MODE } from "@/lib/data/provider";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowRight, CalendarClock, CalendarRange, CircleCheck, Flag, NotebookPen, Plug } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarClock, CalendarRange, CircleCheck, Flag, NotebookPen, Plug, Presentation } from "lucide-react";
 import { useReady } from "@/components/shell/data-gate";
 import { useJournalDraft } from "@/components/journal/journal-draft-provider";
 import { TaskRow } from "@/components/tasks/task-row";
@@ -40,6 +40,7 @@ export function OverviewView() {
             {greeting(new Date().getHours())}, Orlander
           </h1>
         </div>
+        <Button asChild size="lg"><Link href="/briefing"><Presentation/> Start briefing</Link></Button>
         <p className="text-muted-foreground text-sm">
           {summary.open} open task{summary.open === 1 ? "" : "s"}
           {summary.waiting > 0 && ` · ${summary.waiting} waiting`}
